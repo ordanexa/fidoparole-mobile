@@ -1,4 +1,4 @@
-name: Publish verified FidoParole USB fix
+name: Archive verified FidoParole USB fix APKs
 on:
   push:
     branches: [main]
@@ -6,33 +6,46 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: read
 jobs:
-  publish:
+  archive:
     runs-on: ubuntu-24.04
     steps:
-      - name: Retrieve and verify existing signed APK artifact
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Download and verify published release APKs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p dist
-          gh api repos/ordanexa/fidoparole-android-reader/actions/artifacts/15261721127/zip > artifact.zip
-          echo 'accf4067e14d814351dd8593bc40783bc6893ab0da3b5a8e9e6ea5c0a435a825  artifact.zip' | sha256sum -c -
-          unzip -q artifact.zip -d dist
-          cd dist
+          mkdir -p "$RUNNER_TEMP/dist"
+          gh release download v0.3.0-ordanexa.0.1.4 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist"
           sha256sum -c SHA256SUMS
           echo '5b426657181b898becbeb1bbcdd49ceed81fcd0d9b4b4bd2b51a5b9545b7c0fd  fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk' | sha256sum -c -
           echo 'dd57e0fba5ef9c75b478ed1dbb0107210743581a97d0219acca0e4893acd722d  fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk' | sha256sum -c -
           test "$(cat SOURCE_COMMIT)" = '93e0350d0f6f3d1d338aafda6d8f404cf083e03d'
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Archive both APKs and update repository checksums
         run: |
           set -euo pipefail
-          tag=v0.3.0-ordanexa.0.1.4
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Release already exists; refusing to overwrite.'
-            exit 1
+          for name in fidoparole-mobile-0.3.0-ordanexa.0.1.4-{arm64,universal}.apk; do
+            if [ -e "apks/$name" ]; then
+              cmp "$RUNNER_TEMP/dist/$name" "apks/$name"
+            else
+              cp "$RUNNER_TEMP/dist/$name" "apks/$name"
+            fi
+            line="$(cd apks && sha256sum "$name")"
+            if grep -Fq "  $name" apks/SHA256SUMS; then
+              grep -Fxq "$line" apks/SHA256SUMS
+            else
+              printf '%s\n' "$line" >> apks/SHA256SUMS
+            fi
+          done
+          (cd apks && sha256sum -c SHA256SUMS)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-{arm64,universal}.apk apks/SHA256SUMS
+          if ! git diff --cached --quiet; then
+            git commit -m 'Archive signed FidoParole 0.3.0-ordanexa.0.1.4 APKs and checksums'
+            git push origin HEAD:main
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target 93e0350d0f6f3d1d338aafda6d8f404cf083e03d --title 'FidoParole Ordanexa 0.3.0-ordanexa.0.1.4' --notes 'Android compatibility fix: no USB auto-launch. Existing foreground USB detection and NFC code retained. VersionCode 10. Automated Rust/Android tests, APK signing and alignment verified; physical-device test pending. Signed build: https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/attempts/2.' --latest dist/fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk dist/fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk dist/SHA256SUMS dist/SOURCE_COMMIT
