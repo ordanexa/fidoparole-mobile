@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.3.0-ordanexa.0.1.4 — pending build
+## 0.3.0-ordanexa.0.1.4 — 2026-11-28
 
 - Android compatibility fix: remove the manifest USB attach intent filter and its metadata so connecting a security key no longer launches FidoParole or offers it in Android's USB app chooser. Keep the existing runtime USB attach/detach receiver and foreground refresh for manual use, and leave NFC and authentication unchanged.
-- Android versionCode 10. Signed build and physical-device verification pending.
+- Android versionCode 10. Signed build and automated tests passed in [build attempt 2](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/attempts/2); existing signing certificate, package/version, architectures and alignment verified. [Signed APKs (ZIP)](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/artifacts/15261721127). Physical-device verification and permanent release publication pending.
 
 ## 0.3.0-ordanexa.0.1.3 — 2026-11-20
 
