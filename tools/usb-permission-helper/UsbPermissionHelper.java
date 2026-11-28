@@ -78,28 +78,23 @@ public final class UsbPermissionHelper {
             Object pm = service("package", "android.content.pm.IPackageManager");
             int fido = uid(pm, FIDO), keepass = uid(pm, KEEPASS);
             if (fido == keepass) throw new IllegalStateException("Unexpected shared UID.");
-            Method has = api.getMethod("hasDevicePermissionWithIdentity", UsbDevice.class,
-                    String.class, int.class, int.class);
             Method set = api.getMethod("setDevicePersistentPermission", UsbDevice.class,
                     int.class, UserHandle.class, boolean.class);
 
-            System.out.println("TOKEN2 349e:0024; user 0; shell UID 2000");
-            System.out.println("Before: " + FIDO + " uid=" + fido + " access=" + has.invoke(usb, device, FIDO, -1, fido));
-            System.out.println("Before: " + KEEPASS + " uid=" + keepass + " access=" + has.invoke(usb, device, KEEPASS, -1, keepass));
+            System.out.println("Helper v2; TOKEN2 349e:0024; user 0; shell UID 2000");
+            System.out.println(FIDO + " uid=" + fido);
+            System.out.println(KEEPASS + " uid=" + keepass);
             if (!action.equals("status")) {
                 boolean grant = action.startsWith("grant-");
                 boolean targetFido = action.endsWith("fidoparole");
                 int target = targetFido ? fido : keepass;
                 String pkg = targetFido ? FIDO : KEEPASS;
+                System.out.println("Requesting persistent state: " + pkg + " grant=" + grant);
                 set.invoke(usb, device, target, UserHandle.getUserHandleForUid(target), grant);
-                boolean actual = (Boolean) has.invoke(usb, device, pkg, -1, target);
-                System.out.println("Persistent state requested: " + pkg + " grant=" + grant);
-                System.out.println("Effective access now: " + actual);
-                if (actual != grant) throw new IllegalStateException("Effective access does not match requested state.");
+                System.out.println("System setter returned without exception.");
             }
-            System.out.println("After: " + FIDO + " uid=" + fido + " access=" + has.invoke(usb, device, FIDO, -1, fido));
-            System.out.println("After: " + KEEPASS + " uid=" + keepass + " access=" + has.invoke(usb, device, KEEPASS, -1, keepass));
-            System.out.println("OK. Reconnect to verify persistence; status itself does not modify anything.");
+            System.out.println("Read back persistent entries with dumpsys usb; verify effective access by reconnecting and using the app.");
+            if (action.equals("status")) System.out.println("No changes made.");
             System.exit(0);
         } catch (Throwable e) {
             Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
