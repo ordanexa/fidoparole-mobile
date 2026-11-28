@@ -44,7 +44,8 @@ jobs:
           (cd apks && sha256sum -c SHA256SUMS)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-{arm64,universal}.apk apks/SHA256SUMS
+          git add -f apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-{arm64,universal}.apk
+          git add apks/SHA256SUMS
           if ! git diff --cached --quiet; then
             git commit -m 'Archive signed FidoParole 0.3.0-ordanexa.0.1.4 APKs and checksums'
             git push origin HEAD:main
