@@ -10,16 +10,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Owner-authorized, shell-only USB permission diagnostic for the two Ordanexa
- * Android forks and TOKEN2 349e:0024. No token I/O, no app launch, no default
- * handler changes, no PIN access. Uses the existing Android system permission.
- * Android internal Binder interfaces are not a stable public SDK.
- */
+/** Shell-only USB Permission Manager; no device I/O or PIN access. */
 public final class UsbPermissionHelper {
-    private static final int VID = 0x349e, PID = 0x0024;
-    private static final String FIDO = "com.ordanexa.fidoparole.mobile";
-    private static final String KEEPASS = "com.kunzisoft.keepass.fido2";
 
     private static Object service(String name, String iface) throws Exception {
         Class<?> sm = Class.forName("android.os.ServiceManager");
@@ -45,57 +37,71 @@ public final class UsbPermissionHelper {
     }
 
     private static void usage() {
-        System.out.println("Usage: status | grant-fidoparole | grant-keepass | deny-fidoparole | deny-keepass");
-        System.out.println("deny sets a persistent denial, NOT the original ask-every-time state.");
-        System.out.println("Only TOKEN2 349e:0024 and the two exact package names in user 0 are supported.");
+        System.out.println("USB Permission Manager v0.1.0");
+        System.out.println("list | devices");
+        System.out.println("grant | deny | block-launch | unblock-launch VID:PID PACKAGE");
+        System.out.println("VID:PID = exactly four hexadecimal digits each, e.g. 349e:0024.");
+        System.out.println("Owner profile (user 0) only. No root. Explicit device and package required.");
+        System.out.println("deny is a persistent denial, not reset to prompt. block-launch only affects Android's USB handler resolution.");
+    }
+
+    private static void dump() throws Exception {
+        java.lang.Process p = new ProcessBuilder("/system/bin/dumpsys", "usb").inheritIO().start();
+        if (p.waitFor() != 0) throw new IllegalStateException("dumpsys usb failed");
     }
 
     public static void main(String[] args) {
         try {
-            if (args.length != 1) { usage(); System.exit(2); }
+            if (args.length == 0 || (args.length == 1 && args[0].equals("help"))) { usage(); return; }
+            if (Process.myUid() != 2000) throw new SecurityException("Requires authorized ADB shell (UID 2000).");
             String action = args[0];
-            if (!action.equals("status") && !action.equals("grant-fidoparole")
-                    && !action.equals("grant-keepass") && !action.equals("deny-fidoparole")
-                    && !action.equals("deny-keepass")) { usage(); System.exit(2); }
-            if (Process.myUid() != 2000) throw new SecurityException("Requires the authorized ADB shell (UID 2000).");
-
+            if (action.equals("list") && args.length == 1) { dump(); return; }
+            boolean devicesOnly = action.equals("devices") && args.length == 1;
+            boolean permission = action.equals("grant") || action.equals("deny");
+            boolean launch = action.equals("block-launch") || action.equals("unblock-launch");
+            if (!devicesOnly && (!(permission || launch) || args.length != 3
+                    || !args[1].matches("[0-9a-fA-F]{4}:[0-9a-fA-F]{4}")
+                    || !args[2].matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+"))) {
+                usage(); System.exit(2);
+            }
             String iface = "android.hardware.usb.IUsbManager";
             Class<?> api = Class.forName(iface);
             Object usb = service("usb", iface);
             Bundle devices = new Bundle();
             api.getMethod("getDeviceList", Bundle.class).invoke(usb, devices);
             List<UsbDevice> matches = new ArrayList<>();
+            int vid = devicesOnly ? -1 : Integer.parseInt(args[1].substring(0,4),16);
+            int pid = devicesOnly ? -1 : Integer.parseInt(args[1].substring(5),16);
             for (String key : devices.keySet()) {
                 Object v = devices.get(key);
                 if (v instanceof UsbDevice) {
                     UsbDevice d = (UsbDevice) v;
-                    if (d.getVendorId() == VID && d.getProductId() == PID) matches.add(d);
+                    if (devicesOnly) {
+                        System.out.printf("%04x:%04x  %s  %s  %s%n", d.getVendorId(), d.getProductId(),
+                                d.getManufacturerName(), d.getProductName(), d.getDeviceName());
+                    } else if (d.getVendorId() == vid && d.getProductId() == pid) matches.add(d);
                 }
             }
+            if (devicesOnly) return;
             if (matches.size() != 1)
-                throw new IllegalStateException("Connect exactly one TOKEN2 349e:0024; found " + matches.size());
+                throw new IllegalStateException("Connect exactly one matching USB device; found " + matches.size());
             UsbDevice device = matches.get(0);
-            Object pm = service("package", "android.content.pm.IPackageManager");
-            int fido = uid(pm, FIDO), keepass = uid(pm, KEEPASS);
-            if (fido == keepass) throw new IllegalStateException("Unexpected shared UID.");
-            Method set = api.getMethod("setDevicePersistentPermission", UsbDevice.class,
-                    int.class, UserHandle.class, boolean.class);
-
-            System.out.println("Helper v2; TOKEN2 349e:0024; user 0; shell UID 2000");
-            System.out.println(FIDO + " uid=" + fido);
-            System.out.println(KEEPASS + " uid=" + keepass);
-            if (!action.equals("status")) {
-                boolean grant = action.startsWith("grant-");
-                boolean targetFido = action.endsWith("fidoparole");
-                int target = targetFido ? fido : keepass;
-                String pkg = targetFido ? FIDO : KEEPASS;
-                System.out.println("Requesting persistent state: " + pkg + " grant=" + grant);
-                set.invoke(usb, device, target, UserHandle.getUserHandleForUid(target), grant);
-                System.out.println("System setter returned without exception.");
+            String pkg = args[2];
+            int target = uid(service("package", "android.content.pm.IPackageManager"), pkg);
+            UserHandle user = UserHandle.getUserHandleForUid(target);
+            System.out.printf("USB Permission Manager v0.1.0: %s %04x:%04x %s uid=%d user=0%n",
+                    action, vid, pid, pkg, target);
+            if (permission) {
+                Method set = api.getMethod("setDevicePersistentPermission", UsbDevice.class,
+                        int.class, UserHandle.class, boolean.class);
+                set.invoke(usb, device, target, user, action.equals("grant"));
+            } else {
+                String method = action.equals("block-launch")
+                        ? "addDevicePackagesToPreferenceDenied" : "removeDevicePackagesFromPreferenceDenied";
+                api.getMethod(method, UsbDevice.class, String[].class, UserHandle.class)
+                        .invoke(usb, device, new String[]{pkg}, user);
             }
-            System.out.println("Read back persistent entries with dumpsys usb; verify effective access by reconnecting and using the app.");
-            if (action.equals("status")) System.out.println("No changes made.");
-            System.exit(0);
+            System.out.println("System setter returned without exception. Use list to read back; reconnect and test.");
         } catch (Throwable e) {
             Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
             System.err.println("ERROR: " + cause);
