@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-ordanexa.0.1.4 — pending build
+
+- Android compatibility fix: remove the manifest USB attach intent filter and its metadata so connecting a security key no longer launches FidoParole or offers it in Android's USB app chooser. Keep the existing runtime USB attach/detach receiver and foreground refresh for manual use, and leave NFC and authentication unchanged.
+- Android versionCode 10. Signed build and physical-device verification pending.
+
 ## 0.3.0-ordanexa.0.1.3 — 2026-11-20
 
 - Fix Edit authentication: the phone fingerprint prompt always offers **Use token PIN**, even with phone biometrics enrolled. **More → Edit with token PIN** also opens token authentication directly, without invoking the biometric prompt. The alternative still requires fresh verification on the vault's actual token; it never grants Edit by itself.
