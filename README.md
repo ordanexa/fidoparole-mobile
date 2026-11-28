@@ -4,7 +4,7 @@
 
 Version names retain the upstream base followed by the Ordanexa revision: `0.3.0-ordanexa.0.1.4`. The previous `1.0.0` name did not show that base and is retained only as historical release numbering. Android versionCode continues increasing, so existing installations can update normally.
 
-**Current release: 0.3.0-ordanexa.0.1.4 (USB auto-launch fix).** [GitHub Release](https://github.com/ordanexa/fidoparole-mobile/releases/tag/v0.3.0-ordanexa.0.1.4) · [ARM64 APK](https://github.com/ordanexa/fidoparole-mobile/releases/download/v0.3.0-ordanexa.0.1.4/fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk) · [Universal APK](https://github.com/ordanexa/fidoparole-mobile/releases/download/v0.3.0-ordanexa.0.1.4/fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk). Open the app manually; foreground USB detection and NFC code are retained. Physical-device verification is pending.
+**Current release: 0.3.0-ordanexa.0.1.4 (USB auto-launch fix).** [GitHub Release](https://github.com/ordanexa/fidoparole-mobile/releases/tag/v0.3.0-ordanexa.0.1.4) · [ARM64 APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk?raw=true) · [Universal APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk?raw=true). Open the app manually; foreground USB detection and NFC code are retained. Physical-device verification is pending.
 
 The feature scope is **frozen**. The agreed Android feature set is complete. Future maintenance is limited to bug fixes, security fixes, Android compatibility and necessary upstream updates. New features require a separate decision; document/file-vault tools are outside this project's scope.
 
@@ -18,12 +18,12 @@ This fork of [Token2 FidoParole Mobile](https://github.com/token2/fidoparole-mob
 
 Both Android versions use package `com.ordanexa.fidoparole.mobile` and launcher name **FidoParole Ordanexa**, so it can be installed alongside the official app. The fork has its own app data and PIN storage.
 
-Current release (permanent GitHub Release downloads):
+Current release (repository APK downloads):
 
 | Variant | Download | Size | Architectures |
 | --- | --- | --- | --- |
-| **ARM64 (recommended for current Samsung devices)** | [ARM64 APK](https://github.com/ordanexa/fidoparole-mobile/releases/download/v0.3.0-ordanexa.0.1.4/fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk) | 3.60 MiB | arm64-v8a |
-| Universal | [Universal APK](https://github.com/ordanexa/fidoparole-mobile/releases/download/v0.3.0-ordanexa.0.1.4/fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk) | 5.71 MiB | arm64-v8a, armeabi-v7a, x86_64 |
+| **ARM64 (recommended for current Samsung devices)** | [ARM64 APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk?raw=true) | 3.60 MiB | arm64-v8a |
+| Universal | [Universal APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.4-universal.apk?raw=true) | 5.71 MiB | arm64-v8a, armeabi-v7a, x86_64 |
 
 Previous release 0.3.0-ordanexa.0.1.3 (repository downloads):
 
@@ -32,7 +32,7 @@ Previous release 0.3.0-ordanexa.0.1.3 (repository downloads):
 | **ARM64 (recommended for current Samsung devices)** | [ARM64 APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.3-arm64.apk?raw=true) | 3.60 MiB | arm64-v8a |
 | Universal | [Universal APK](apks/fidoparole-mobile-0.3.0-ordanexa.0.1.3-universal.apk?raw=true) | 5.71 MiB | arm64-v8a, armeabi-v7a, x86_64 |
 
-[Releases](https://github.com/ordanexa/fidoparole-mobile/releases) · [Changelog](CHANGELOG.md) · [SHA-256 checksums](https://github.com/ordanexa/fidoparole-mobile/releases/download/v0.3.0-ordanexa.0.1.4/SHA256SUMS) · [Previous test APKs](apks/)
+[Releases](https://github.com/ordanexa/fidoparole-mobile/releases) · [Changelog](CHANGELOG.md) · [SHA-256 checksums](apks/SHA256SUMS) · [Previous test APKs](apks/)
 
 Previous release validation passed in [build run 44783907656](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/44783907656): **24 Rust tests and all 12 Android tests**, including fresh Edit authentication, both token-PIN alternatives with phone biometrics enrolled, wrong-PIN rejection, session revocation, ViewModel mutation guards and Compose UI checks for About / Info on the start, vault and entry screens. Both release APKs' package, version, architecture sets, signing certificate and 16 KiB ZIP alignment were verified. Source commit: `3d820749107e95e3b3408431ad3fa6feea8acd7b`.
 
