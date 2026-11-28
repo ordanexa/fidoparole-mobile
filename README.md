@@ -29,6 +29,10 @@ The token fallback verifies the open vault's credential and hmac-secret through 
 
 Physical-device testing of the Edit authentication over USB and NFC remains unverified in this release record. No new physical-device test was performed for this bug-fix release. Vault unlocking and the NFC transport are inherited from upstream.
 
+## Pending Android compatibility fix
+
+Source version `0.3.0-ordanexa.0.1.4` removes the USB attach auto-launch registration. Open FidoParole manually; existing foreground USB detection and NFC behavior are retained. The current published APK above remains unchanged until a signed build is verified. Physical-device testing is pending.
+
 ## Android build variants
 
 `cd android && ./gradlew assembleRelease` produces the ARM64-only and Universal APKs in one build. Both use the same package, version and signing certificate; install either variant. Signed builds use the existing signing secrets in the Reader repository's [Mobile build workflow](https://github.com/ordanexa/fidoparole-android-reader/blob/build/mobile-read-only-0.1.0/.github/workflows/mobile-read-only-test.yml). No signing keys are stored in this fork.
