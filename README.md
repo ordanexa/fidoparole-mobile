@@ -2,11 +2,11 @@
 
 ## Project status
 
-Version names retain the upstream base followed by the Ordanexa revision: `0.3.0-ordanexa.0.1.3`. The previous `1.0.0` name did not show that base and is retained only as historical release numbering. Android versionCode continues increasing, so existing installations can update normally.
+Version names retain the upstream base followed by the Ordanexa revision: `0.3.0-ordanexa.0.1.4`. The previous `1.0.0` name did not show that base and is retained only as historical release numbering. Android versionCode continues increasing, so existing installations can update normally.
 
-**Latest source version: 0.3.0-ordanexa.0.1.4 (USB auto-launch fix).** [Signed APK build and test status](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252). Open the app manually; foreground USB detection and NFC are unchanged. The new APK is not yet published.
+**Latest signed build: 0.3.0-ordanexa.0.1.4 (USB auto-launch fix).** [Download ARM64 and Universal APKs (ZIP)](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/artifacts/15261721127) · [Successful build and tests](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/attempts/2). Open the app manually; foreground USB detection and NFC are retained in the code. Physical-device verification is pending. The ZIP is a GitHub Actions artifact, available to signed-in GitHub users until 2027-02-26; a permanent repository APK / GitHub Release has not yet been published.
 
-**Current published release: 0.3.0-ordanexa.0.1.3 (upstream 0.3.0).** The feature scope is **frozen**. The agreed Android feature set is complete. Future maintenance is limited to bug fixes, security fixes, Android compatibility and necessary upstream updates. New features require a separate decision; document/file-vault tools are outside this project's scope.
+**Previous published release: 0.3.0-ordanexa.0.1.3 (upstream 0.3.0).** The feature scope is **frozen**. The agreed Android feature set is complete. Future maintenance is limited to bug fixes, security fixes, Android compatibility and necessary upstream updates. New features require a separate decision; document/file-vault tools are outside this project's scope.
 
 This fork of [Token2 FidoParole Mobile](https://github.com/token2/fidoparole-mobile) adds a read-only default to the Android app.
 
@@ -16,7 +16,11 @@ This fork of [Token2 FidoParole Mobile](https://github.com/token2/fidoparole-mob
 - A successful save returns to Read-only. **Done** also returns to Read-only when there are no unsaved changes. With unsaved changes, save first or lock the vault to discard them.
 - Opening another vault, locking, backgrounding the app or detaching a USB key resets the Edit permission. NFC is connected only during individual operations: removing an NFC key between operations does not revoke Edit. Hold it to the phone again to save; Save, Done (when clean), Lock and backgrounding end Edit. Pending authentication cannot restore an expired session. This mode prevents accidental application writes. It does not change the token's firmware or enforce a protocol-level read-only mode.
 
-Android release **0.3.0-ordanexa.0.1.3** uses package `com.ordanexa.fidoparole.mobile` and launcher name **FidoParole Ordanexa**, so it can be installed alongside the official app. The fork has its own app data and PIN storage.
+Both Android versions use package `com.ordanexa.fidoparole.mobile` and launcher name **FidoParole Ordanexa**, so it can be installed alongside the official app. The fork has its own app data and PIN storage.
+
+Latest signed build: extract `fidoparole-mobile-0.3.0-ordanexa.0.1.4-arm64.apk` for Samsung devices from the [ZIP above](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/artifacts/15261721127).
+
+Previous release 0.3.0-ordanexa.0.1.3 (permanent repository downloads):
 
 | Variant | Download | Size | Architectures |
 | --- | --- | --- | --- |
@@ -31,9 +35,9 @@ The token fallback verifies the open vault's credential and hmac-secret through 
 
 Physical-device testing of the Edit authentication over USB and NFC remains unverified in this release record. No new physical-device test was performed for this bug-fix release. Vault unlocking and the NFC transport are inherited from upstream.
 
-## Pending Android compatibility fix
+## Android USB compatibility fix (0.3.0-ordanexa.0.1.4)
 
-Source version `0.3.0-ordanexa.0.1.4` removes the USB attach auto-launch registration. See [GitHub Actions build and tests](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252). Open FidoParole manually; existing foreground USB detection and NFC behavior are retained. The current published APK above remains unchanged until a signed build is verified. Physical-device testing is pending.
+Removed the static USB attach intent filter and metadata. Open FidoParole manually; existing foreground USB detection, detach handling and NFC code remain unchanged. [Build attempt 2](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252/attempts/2) passed Rust and Android tests, APK signing, package/version, architecture and alignment checks with the existing signing certificate. Built source: `93e0350d0f6f3d1d338aafda6d8f404cf083e03d`. Physical-device verification is pending.
 
 ## Android build variants
 
