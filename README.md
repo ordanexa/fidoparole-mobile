@@ -4,7 +4,9 @@
 
 Version names retain the upstream base followed by the Ordanexa revision: `0.3.0-ordanexa.0.1.3`. The previous `1.0.0` name did not show that base and is retained only as historical release numbering. Android versionCode continues increasing, so existing installations can update normally.
 
-**Current release: 0.3.0-ordanexa.0.1.3 (upstream 0.3.0).** The feature scope is **frozen**. The agreed Android feature set is complete. Future maintenance is limited to bug fixes, security fixes, Android compatibility and necessary upstream updates. New features require a separate decision; document/file-vault tools are outside this project's scope.
+**Latest source version: 0.3.0-ordanexa.0.1.4 (USB auto-launch fix).** [Signed APK build and test status](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252). Open the app manually; foreground USB detection and NFC are unchanged. The new APK is not yet published.
+
+**Current published release: 0.3.0-ordanexa.0.1.3 (upstream 0.3.0).** The feature scope is **frozen**. The agreed Android feature set is complete. Future maintenance is limited to bug fixes, security fixes, Android compatibility and necessary upstream updates. New features require a separate decision; document/file-vault tools are outside this project's scope.
 
 This fork of [Token2 FidoParole Mobile](https://github.com/token2/fidoparole-mobile) adds a read-only default to the Android app.
 
@@ -31,7 +33,7 @@ Physical-device testing of the Edit authentication over USB and NFC remains unve
 
 ## Pending Android compatibility fix
 
-Source version `0.3.0-ordanexa.0.1.4` removes the USB attach auto-launch registration. Open FidoParole manually; existing foreground USB detection and NFC behavior are retained. The current published APK above remains unchanged until a signed build is verified. Physical-device testing is pending.
+Source version `0.3.0-ordanexa.0.1.4` removes the USB attach auto-launch registration. See [GitHub Actions build and tests](https://github.com/ordanexa/fidoparole-android-reader/actions/runs/46135996252). Open FidoParole manually; existing foreground USB detection and NFC behavior are retained. The current published APK above remains unchanged until a signed build is verified. Physical-device testing is pending.
 
 ## Android build variants
 
